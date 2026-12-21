@@ -1312,12 +1312,12 @@ function speakWord(text, btn){
   startWordAudio(a, text, b64, token, false);
 }
 function ipaLabel(x){ return (x && x.ipa) ? ('/' + x.ipa + '/') : ''; }
-function speakBtnEl(word, extraCls){
+function speakBtnEl(word, extraCls, ariaText){
   const b = el('button', 'speakbtn' + (extraCls ? ' ' + extraCls : ''));
   b.type = 'button';
   b.innerHTML = SPEAK_SVG;
   b.setAttribute('data-say', word);
-  b.setAttribute('aria-label', word + ' 발음 듣기');
+  b.setAttribute('aria-label', ariaText || (word + ' 발음 듣기'));
   return b;
 }
 function markBtnEl(word, extraCls){
@@ -2311,7 +2311,9 @@ function answerQuiz(i){
     feedBody.appendChild(fex);
   }
   fb.appendChild(feedBody);
-  fb.appendChild(speakBtnEl(q.x.w, 'speak-fb'));
+  /* 피드백 소리 버튼: 예문이 있으면 예문을, 없으면 단어를 읽어 준다 */
+  if(q.x.ex) fb.appendChild(speakBtnEl(q.x.ex, 'speak-fb', '예문 발음 듣기'));
+  else fb.appendChild(speakBtnEl(q.x.w, 'speak-fb'));
   fb.hidden = false;
   $('quizScore').textContent = '맞힘 ' + QUIZ.score;
   $('quizNext').hidden = false;
