@@ -1063,6 +1063,7 @@ function buildCurrentWords(){
   WORDS.forEach(function(x){ BY_W.set(x.w, x); });
   LETTERS = [];
   WORDS.forEach(function(x){ if(LETTERS.indexOf(x.letter) < 0) LETTERS.push(x.letter); });
+  LETTERS.sort(function(a, b){ return a < b ? -1 : a > b ? 1 : 0; }); /* 알파벳 칩·점프바·퀴즈 칩 A~Z 순서 */
   rebuildStatic();
 }
 function setBook(bookId){
@@ -1882,7 +1883,14 @@ function buildList(){
     LIST.groupByLetter.set(curLetter, g);
   }
 
-  WORDS.forEach(function(x){
+  /* 단어장 탭은 알파벳순(A~Z, 같은 글자 안에서는 철자순)으로 보여 준다.
+   * WORDS 원본(시험지 번호 순서)은 건드리지 않고 사본만 정렬한다. */
+  const sorted = WORDS.slice().sort(function(a, b){
+    if(a.letter !== b.letter) return a.letter < b.letter ? -1 : 1;
+    return a.lw.localeCompare(b.lw, 'en');
+  });
+
+  sorted.forEach(function(x){
     if(x.letter !== curLetter){
       closeGroup();
       curLetter = x.letter;
